@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Установщик CraftPull для Windows (MSI).
+
+  Установка «для пользователя»: без прав администратора, в
+  %LOCALAPPDATA%\Programs\CraftPull — тот же путь, что и у прежней сборки,
+  поэтому старый ярлык на рабочем столе продолжает работать.
+
+  Собирается: wix build packaging/windows/Package.wxs
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="CraftPull"
+           Manufacturer="Kosenkov Ivan"
+           Version="$(var.ProductVersion)"
+           ProductCode="$(var.ProductCode)"
+           UpgradeCode="1c509a5b-302c-4485-8120-7e01cb7fbed6"
+           Scope="perUser"
+           Compressed="yes"
+           Codepage="1251"
+           InstallerVersion="500">
+
+    <MajorUpgrade DowngradeErrorMessage="Уже установлена более новая версия CraftPull. Сначала удалите её." />
+
+    <!-- Значок в «Программы и компоненты» и у ярлыков. -->
+    <Icon Id="CraftPullIcon" SourceFile="$(var.IcoPath)" />
+    <Property Id="ARPPRODUCTICON" Value="CraftPullIcon" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/KosenkovPro/craftpuller" />
+
+    <!-- Папка установки и мастер. -->
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+
+    <Feature Id="Main" Title="CraftPull" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentGroupRef Id="AppShortcuts" />
+      <ComponentGroupRef Id="DesktopShortcuts" />
+      <ComponentGroupRef Id="LegacyCleanup" />
+    </Feature>
+  </Package>
+
+  <Fragment>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="Programs\CraftPull" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppShortcutFolder" Name="CraftPull" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+  </Fragment>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="*">
+        <File Id="CraftPullExe" Source="$(var.ExePath)" KeyPath="yes" />
+      </Component>
+      <Component Id="AppIconFile" Guid="*">
+        <File Id="CraftPullIco" Source="$(var.IcoPath)" />
+      </Component>
+      <Component Id="ReadmeFile" Guid="*">
+        <File Id="CraftPullReadme" Source="$(var.ReadmePath)" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="AppShortcuts" Directory="AppShortcutFolder">
+      <Component Id="StartMenuShortcut" Guid="*">
+        <Shortcut Id="StartMenuLnk"
+                  Name="CraftPull"
+                  Description="Менеджер релизов и исходников"
+                  Target="[INSTALLFOLDER]craftpull.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="CraftPullIcon" />
+        <RemoveFolder Id="RemoveAppShortcutFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\CraftPull" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <ComponentGroup Id="DesktopShortcuts" Directory="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="*">
+        <Shortcut Id="DesktopLnk"
+                  Name="CraftPull"
+                  Description="Менеджер релизов и исходников"
+                  Target="[INSTALLFOLDER]craftpull.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="CraftPullIcon" />
+        <RegistryValue Root="HKCU" Key="Software\CraftPull" Name="desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+    <ComponentGroup Id="LegacyCleanup" Directory="INSTALLFOLDER">
+      <!--
+        Старые сборки ставились просто копированием файлов и не имели
+        ресурса версии. Windows Installer такие файлы считает
+        «изменёнными пользователем» и молча не перезаписывает — поэтому
+        удаляем их перед установкой, иначе обновление не применится.
+      -->
+      <Component Id="RemoveLegacyFiles" Guid="*">
+        <RemoveFile Id="RemoveLegacyExe" Name="craftpull.exe" On="install" />
+        <RemoveFile Id="RemoveLegacyIco" Name="craftpull.ico" On="install" />
+        <RegistryValue Root="HKCU" Key="Software\CraftPull" Name="cleanup" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>

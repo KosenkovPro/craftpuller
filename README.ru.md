@@ -235,7 +235,7 @@ GitHub, для каждого показан последний стабильн
 | **Лицензия** | Лицензия самой программы — `MIT / Apache-2.0` — в боковой панели, с пояснением при наведении |
 | **Языки** | Английский (по умолчанию) и русский — кнопка **EN / RU** в шапке переключает мгновенно |
 | **Автозапуск** | Необязательный запуск вместе с Windows, сразу в трее |
-| **Portable-сборки** | Windows `zip`, macOS `.app` (universal) и Ubuntu `tar.gz` с `.desktop` и `install.sh` |
+| **Portable-сборки** | Windows `zip` и настоящий установщик `setup.exe`, macOS `.app` (universal) и Ubuntu `tar.gz` с `.desktop` и `install.sh` |
 
 ---
 
@@ -268,6 +268,7 @@ GitHub, для каждого показан последний стабильн
 
 | Платформа | Пакет |
 |---|---|
+| Windows x64, установщик | `craftpull-*-windows-x64-setup.exe` — обычный способ: лицензия, ярлыки, удаление из «Программ и компонентов», без прав администратора |
 | Windows x64 | `craftpull-*-windows-x64.zip` — portable, установщик не нужен |
 | macOS (Intel + Apple Silicon) | `craftpull-*-macos-universal.zip` — `CraftPull.app`, работает на обеих архитектурах |
 | macOS только Intel | `craftpull-*-macos-x64.zip` — `CraftPull.app` для Intel |
@@ -277,7 +278,14 @@ GitHub, для каждого показан последний стабильн
 | Ubuntu / Debian x86_64 | `craftpull-*-linux-x86_64.deb` — `sudo apt install ./craftpull-*.deb` |
 | Linux x86_64 | `craftpull-*-linux-x86_64.tar.gz` — с `install.sh` и `.desktop`-записью |
 
-Распакуйте архив для Windows и запустите `craftpull.exe`. Архив для macOS содержит
+Установщик для Windows (`*-setup.exe`) — обычный способ: показывает лицензию, кладёт программу в
+`%LOCALAPPDATA%\Programs\CraftPull`, добавляет ярлыки на рабочий стол и в меню «Пуск», регистрирует
+программу в «Программах и компонентах», откуда её можно в любой момент удалить. Установка идёт
+**от имени текущего пользователя — права администратора не нужны**, а обновление поверх старой
+версии заменяет программу на месте.
+
+Архив для Windows (`*-windows-x64.zip`) — portable-вариант: распакуйте и запустите
+`craftpull.exe`. Архив для macOS содержит
 `CraftPull.app` — распакуйте и перетащите приложение в «Программы», либо запустите прямо из
 папки. Образ `.dmg` показывает обычное окно с приложением и ярлыком на папку Applications.
 Установщик `.pkg` — обычный пошаговый установщик: программа кладётся в `/Applications`.
@@ -305,6 +313,14 @@ cargo build --release
 ```powershell
 # Windows: zip с исполняемым файлом и иконкой
 .\packaging\build-portable.ps1
+
+# Windows: настоящий установщик — setup.exe с лицензией, ярлыками и записью
+# в «Программах и компонентах» (нужен WiX 5)
+dotnet tool install --tool-path .\.wix wix --version 5.0.2
+.\packaging\build-installer.ps1
+
+# ... и проверка, что он действительно ставится, запускается и удаляется
+.\packaging\verify-installer.ps1 -SetupPath (Get-ChildItem dist\*.exe).FullName
 ```
 
 ```sh

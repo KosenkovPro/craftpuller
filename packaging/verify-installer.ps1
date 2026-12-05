@@ -1,0 +1,106 @@
+# Проверка установщика CraftPull для Windows: ставим, запускаем, удаляем.
+#
+# Порядок:
+#   1. тихая установка;
+#   2. проверка, что программа, ярлыки и запись в «Программы и компоненты» на месте;
+#   3. запуск установленной программы и проверка, что она ожила;
+#   4. тихое удаление и проверка, что от файлов не осталось следов.
+#
+# Проверяется настоящий установщик setup.exe — тот самый, который получает
+# пользователь. Он же ставит MSI внутри себя.
+param(
+    [Parameter(Mandatory = $true)][string]$SetupPath,
+    [string]$InstallDir = "$env:LOCALAPPDATA\Programs\CraftPull",
+    [string]$ExeName = "craftpull.exe",
+    [switch]$KeepInstalled
+)
+
+$ErrorActionPreference = "Stop"
+
+function Step($msg) { Write-Host "==> $msg" }
+function Fail($msg) { throw "ПРОВАЛ: $msg" }
+
+# Своя папка под логи, чтобы не путать с живой установкой пользователя.
+$probeDir = Join-Path $env:TEMP "craftpull-install-check"
+if (Test-Path $probeDir) { Remove-Item $probeDir -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $probeDir | Out-Null
+
+Step "Установка $SetupPath"
+$proc = Start-Process -FilePath $SetupPath `
+    -ArgumentList "/quiet", "/norestart", "/log", "`"$probeDir\burn.log`"" `
+    -Wait -PassThru
+if ($proc.ExitCode -ne 0) { Fail "код установки $($proc.ExitCode), лог: $probeDir\burn.log" }
+Write-Host "код установки: $($proc.ExitCode)"
+
+Step "Проверка файлов"
+$exe = Join-Path $InstallDir $ExeName
+if (-not (Test-Path $exe)) { Fail "нет файла $exe" }
+$len = (Get-Item $exe).Length
+if ($len -lt 100KB) { Fail "файл $exe подозрительно мал: $len байт" }
+Write-Host "программа: $exe ($len байт)"
+
+$ico = Join-Path $InstallDir "craftpull.ico"
+if (-not (Test-Path $ico)) { Fail "нет иконки $ico" }
+
+Step "Проверка ярлыков"
+$startMenu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\CraftPull\CraftPull.lnk"
+$desktop = "$env:USERPROFILE\Desktop\CraftPull.lnk"
+foreach ($lnk in @($startMenu, $desktop)) {
+    if (-not (Test-Path $lnk)) { Fail "нет ярлыка $lnk" }
+    Write-Host "ярлык: $lnk"
+}
+
+Step "Проверка записи в «Программы и компоненты»"
+$arp = $null
+foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall')) {
+    $arp = Get-ItemProperty "$root\*" -ErrorAction SilentlyContinue |
+        Where-Object { $_.DisplayName -like 'CraftPull*' } | Select-Object -First 1
+    if ($arp) { Write-Host "запись найдена в $root"; break }
+}
+if (-not $arp) { Fail "нет записи в списке установленных программ" }
+Write-Host "запись: $($arp.DisplayName) $($arp.DisplayVersion)"
+
+Step "Запуск установленной программы"
+$p = Start-Process -FilePath $exe -PassThru
+$shown = $false
+for ($i = 0; $i -lt 30; $i++) {
+    Start-Sleep -Milliseconds 500
+    if ($p.HasExited) { Fail "программа завершилась сразу, код $($p.ExitCode)" }
+    $p.Refresh()
+    if ($p.MainWindowHandle -ne 0 -and $p.MainWindowTitle) { $shown = $true; break }
+}
+if ($shown) {
+    Write-Host "окно: '$($p.MainWindowTitle)'"
+} else {
+    # На бегущем сервере окно может не показаться — тогда проверяем по журналу,
+    # что программа действительно стартовала.
+    $log = "$env:LOCALAPPDATA\CraftPull\craftpull.log"
+    $started = $false
+    if (Test-Path $log) {
+        $started = [bool](Select-String -Path $log -Pattern 'CraftPull' -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -Last 1)
+    }
+    if (-not $started) { Fail "программа не показала окно и не оставила записи в журнале" }
+    Write-Host "окно не показалось, но программа жива и пишет в журнал — считаем успехом"
+}
+Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+
+if ($KeepInstalled) {
+    Write-Host "ПРОВЕРКА ПРОЙДЕНА: установка и запуск работают. Программа оставлена установленной."
+    return
+}
+
+Step "Удаление"
+$proc = Start-Process -FilePath $SetupPath -ArgumentList "/uninstall", "/quiet", "/norestart" -Wait -PassThru
+if ($proc.ExitCode -ne 0) { Fail "код удаления $($proc.ExitCode)" }
+Write-Host "код удаления: $($proc.ExitCode)"
+
+Step "Проверка, что следов не осталось"
+Start-Sleep -Seconds 2
+if (Test-Path $exe) { Fail "файл $exe остался после удаления" }
+if (Test-Path $startMenu) { Fail "ярлык $startMenu остался после удаления" }
+if (Test-Path $desktop) { Fail "ярлык $desktop остался после удаления" }
+$left = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+    Where-Object { $_.DisplayName -like 'CraftPull*' }
+if ($left) { Fail "запись в списке программ осталась после удаления" }
+
+Write-Host "ПРОВЕРКА ПРОЙДЕНА: установка, запуск и удаление работают."

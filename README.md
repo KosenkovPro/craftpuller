@@ -233,7 +233,7 @@ The **Check** button shows a live list of what is being checked at the moment.
 | **License** | The program's own license — `MIT / Apache-2.0` — in the sidebar, with an explanation on hover |
 | **Languages** | English (default) and Russian — the **EN / RU** button in the header switches instantly |
 | **Autostart** | Optional start with Windows, hidden in the tray |
-| **Portable builds** | Windows `zip`, macOS `.app` (universal) and Ubuntu `tar.gz` with `.desktop` and `install.sh` |
+| **Portable builds** | Windows `zip` and a real `setup.exe` installer, macOS `.app` (universal) and Ubuntu `tar.gz` with `.desktop` and `install.sh` |
 
 ---
 
@@ -266,6 +266,7 @@ Ready-made packages are published on the **[Releases page](https://github.com/Ko
 
 | Platform | Package |
 |---|---|
+| Windows x64, installer | `craftpull-*-windows-x64-setup.exe` — the usual way: license, shortcuts, removal from «Программы и компоненты», no administrator rights |
 | Windows x64 | `craftpull-*-windows-x64.zip` — portable, no installer needed |
 | macOS (Intel + Apple Silicon) | `craftpull-*-macos-universal.zip` — `CraftPull.app`, runs on both architectures |
 | macOS, Intel only | `craftpull-*-macos-x64.zip` — `CraftPull.app` for Intel |
@@ -275,7 +276,14 @@ Ready-made packages are published on the **[Releases page](https://github.com/Ko
 | Ubuntu / Debian x86_64 | `craftpull-*-linux-x86_64.deb` — `sudo apt install ./craftpull-*.deb` |
 | Linux x86_64 | `craftpull-*-linux-x86_64.tar.gz` — with `install.sh` and a `.desktop` entry |
 
-Unpack the Windows archive and run `craftpull.exe`. The macOS archive contains `CraftPull.app` —
+The Windows installer (`*-setup.exe`) shows the license, puts the program into
+`%LOCALAPPDATA%\Programs\CraftPull`, adds the shortcuts to the desktop and to the «Start» menu,
+and registers the program in «Программы и компоненты», so it can be removed from there at any
+time. It installs for the current user — **no administrator rights are needed** — and an update
+over an older version replaces the program in place.
+
+The Windows archive (`*-windows-x64.zip`) is the portable one: unpack it and run `craftpull.exe`.
+The macOS archive contains `CraftPull.app` —
 unpack it and drag the app into «Applications», or run it straight from the folder. The `.dmg`
 shows the usual window with the app and the «Applications» shortcut. The `.pkg` is a regular
 step-by-step installer: the app goes into `/Applications`. The `.deb`
@@ -303,6 +311,14 @@ The binary lands in `target/release/craftpull`.
 ```powershell
 # Windows: a zip with the executable and the icon
 .\packaging\build-portable.ps1
+
+# Windows: a real installer — setup.exe with the license, the shortcuts and
+# the removal entry in «Программы и компоненты» (needs WiX 5)
+dotnet tool install --tool-path .\.wix wix --version 5.0.2
+.\packaging\build-installer.ps1
+
+# ... and a check that it really installs, starts and removes itself
+.\packaging\verify-installer.ps1 -SetupPath (Get-ChildItem dist\*.exe).FullName
 ```
 
 ```sh

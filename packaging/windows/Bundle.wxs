@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Обёртка установщика CraftPull для Windows (setup.exe).
+
+  Это тот самый мастер, который видит пользователь: один файл, лицензия,
+  выбор папки, установка и удаление — всё в одном шаге. Внутри лежит MSI.
+
+  Собирается: wix build packaging/windows/Bundle.wxs
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+
+  <Bundle Name="CraftPull"
+          Version="$(var.ProductVersion)"
+          Manufacturer="Kosenkov Ivan"
+          UpgradeCode="73dfca75-086c-4d1c-93a5-f9a6127babc8"
+          IconSourceFile="$(var.IcoPath)"
+          AboutUrl="https://chekak.store">
+
+    <!-- Стандартный мастер установки с лицензией в формате RTF. -->
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication
+        Theme="rtfLicense"
+        LicenseFile="$(var.LicenseRtf)" />
+    </BootstrapperApplication>
+
+    <Chain>
+      <MsiPackage Id="CraftPullMsi"
+                  SourceFile="$(var.MsiPath)"
+                  Vital="yes" />
+    </Chain>
+
+  </Bundle>
+
+</Wix>
