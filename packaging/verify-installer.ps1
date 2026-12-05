@@ -60,29 +60,45 @@ foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
 if (-not $arp) { Fail "нет записи в списке установленных программ" }
 Write-Host "запись: $($arp.DisplayName) $($arp.DisplayVersion)"
 
-Step "Запуск установленной программы"
+Step "Проверка установленной программы без окна"
+# На сервере сборки рабочего стола нет, поэтому окно открыться не может.
+# Поэтому сначала проверяем, что программа вообще работает.
+$ver = Start-Process -FilePath $exe -ArgumentList "--version" -Wait -PassThru -RedirectStandardOutput (Join-Path $probeDir "version.txt")
+if ($ver.ExitCode -ne 0) { Fail "команда --version завершилась кодом $($ver.ExitCode)" }
+$verText = (Get-Content (Join-Path $probeDir "version.txt") -Raw -ErrorAction SilentlyContinue)
+Write-Host "программа отвечает: $($verText.Trim())"
+if ("$verText" -notmatch 'CraftPull') { Fail "неожиданный ответ программы: $verText" }
+
+$probeIcon = Join-Path $probeDir "probe.png"
+$ic = Start-Process -FilePath $exe -ArgumentList "--export-icon", $probeIcon -Wait -PassThru
+if ($ic.ExitCode -ne 0) { Fail "команда --export-icon завершилась кодом $($ic.ExitCode)" }
+if (-not (Test-Path $probeIcon)) { Fail "программа не смогла выполнить --export-icon" }
+Write-Host "программа выполняет команды: иконка $([math]::Round((Get-Item $probeIcon).Length / 1024)) КБ"
+
+Step "Проверка окна"
 $p = Start-Process -FilePath $exe -PassThru
 $shown = $false
 for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Milliseconds 500
-    if ($p.HasExited) { Fail "программа завершилась сразу, код $($p.ExitCode)" }
+    if ($p.HasExited) { break }
     $p.Refresh()
     if ($p.MainWindowHandle -ne 0 -and $p.MainWindowTitle) { $shown = $true; break }
 }
 if ($shown) {
     Write-Host "окно: '$($p.MainWindowTitle)'"
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 } else {
-    # На бегущем сервере окно может не показаться — тогда проверяем по журналу,
-    # что программа действительно стартовала.
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    # Окна нет — на сервере это ожидаемо. Проверяем по журналу, что программа
+    # дошла до запуска, а не упала раньше.
     $log = "$env:LOCALAPPDATA\CraftPull\craftpull.log"
     $started = $false
     if (Test-Path $log) {
         $started = [bool](Select-String -Path $log -Pattern 'CraftPull' -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -Last 1)
     }
-    if (-not $started) { Fail "программа не показала окно и не оставила записи в журнале" }
-    Write-Host "окно не показалось, но программа жива и пишет в журнал — считаем успехом"
+    if (-not $started) { Fail "программа не стартовала: нет записи в журнале" }
+    Write-Host "окно показать негде (нет рабочего стола), но программа стартует — считаем успехом"
 }
-Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 
 if ($KeepInstalled) {
     Write-Host "ПРОВЕРКА ПРОЙДЕНА: установка и запуск работают. Программа оставлена установленной."

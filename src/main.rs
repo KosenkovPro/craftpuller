@@ -26,7 +26,24 @@ mod ui;
 mod updater;
 mod webfeed;
 
+use std::fmt::Arguments;
+use std::io::Write;
 use std::process::exit;
+
+/// Вывод в консоль без паники.
+///
+/// Обычный `println!` роняет программу, если поток закрыт: например,
+/// `craftpull --version | head -1` на Windows обрывает stdout, и вместо
+/// ответа пользователь видит сообщение о панике. Поэтому печатаем через
+/// собственный макрос, который ошибку записи просто игнорирует.
+fn say(args: Arguments) {
+    let _ = writeln!(std::io::stdout(), "{args}");
+}
+
+macro_rules! println {
+    () => { say(format_args!("")) };
+    ($($arg:tt)*) => { say(format_args!($($arg)*)) };
+}
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
