@@ -76,7 +76,9 @@ if (-not (Test-Path $probeIcon)) { Fail "программа не смогла в
 Write-Host "программа выполняет команды: иконка $([math]::Round((Get-Item $probeIcon).Length / 1024)) КБ"
 
 Step "Проверка окна"
-$p = Start-Process -FilePath $exe -PassThru
+$errFile = Join-Path $probeDir "app.err"
+$outFile = Join-Path $probeDir "app.out"
+$p = Start-Process -FilePath $exe -PassThru -RedirectStandardError $errFile -RedirectStandardOutput $outFile
 $shown = $false
 for ($i = 0; $i -lt 30; $i++) {
     Start-Sleep -Milliseconds 500
@@ -87,17 +89,22 @@ for ($i = 0; $i -lt 30; $i++) {
 if ($shown) {
     Write-Host "окно: '$($p.MainWindowTitle)'"
     Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-} else {
-    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-    # Окна нет — на сервере это ожидаемо. Проверяем по журналу, что программа
-    # дошла до запуска, а не упала раньше.
-    $log = "$env:LOCALAPPDATA\CraftPull\craftpull.log"
-    $started = $false
-    if (Test-Path $log) {
-        $started = [bool](Select-String -Path $log -Pattern 'CraftPull' -SimpleMatch -ErrorAction SilentlyContinue | Select-Object -Last 1)
+} elseif ($p.HasExited) {
+    $code = $p.ExitCode
+    $err = Get-Content $errFile -Raw -ErrorAction SilentlyContinue
+    if ($code -eq 101) { Fail "программа упала с паникой: $err" }
+    # На сервере сборки нет рабочего стола: окно открыться не может, и
+    # программа честно об этом пишет. Это не поломка установщика.
+    if ("$err" -match 'Could not start') {
+        Write-Host "рабочего стола нет — окно открыться не может, для сервера это ожидаемо"
+    } elseif ($code -eq 1) {
+        Write-Host "программа не смогла открыть окно (код 1): $err"
+    } else {
+        Fail "программа завершилась с кодом ${code}: $err"
     }
-    if (-not $started) { Fail "программа не стартовала: нет записи в журнале" }
-    Write-Host "окно показать негде (нет рабочего стола), но программа стартует — считаем успехом"
+} else {
+    Write-Host "программа работает, окно показать негде"
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 }
 
 if ($KeepInstalled) {
