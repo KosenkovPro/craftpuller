@@ -7,7 +7,7 @@ description = "CraftPull — release and source manager for GitHub repositories"
 authors = ["Kosenkov Ivan <support@chekak.store>"]
 homepage = "https://chekak.store"
 repository = "https://github.com/KosenkovPro/craftpuller"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 default-run = "craftpull"
 
 [[bin]]

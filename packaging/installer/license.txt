@@ -4,10 +4,12 @@ Copyright (c) 2026 Kosenkov Ivan (support@chekak.store)
 Лицензия / License
 ==================
 
-CraftPull распространяется на условиях двойной лицензии MIT OR Apache-2.0 —
-выберите любую из двух.
+CraftPull распространяется на условиях лицензии MIT: программу можно свободно
+использовать, изменять и распространять, в том числе в коммерческих продуктах,
+при сохранении уведомления об авторских правах.
 
-CraftPull is licensed under either of MIT OR Apache-2.0, at your option.
+CraftPull is licensed under the MIT License: you may use, modify and redistribute
+it, including in commercial products, as long as the copyright notice is kept.
 
 ------------------------------------------------------------------
 MIT License
@@ -29,21 +31,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-------------------------------------------------------------------
-Apache License, Version 2.0
-
-Licensed under the Apache License, Version 2.0 (the "License"); you may not
-use this file except in compliance with the License. You may obtain a copy
-of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
-WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
-License for the specific language governing permissions and limitations
-under the License.
 
 ------------------------------------------------------------------
 Приложение не подписано / The application is not signed

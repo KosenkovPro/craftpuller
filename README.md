@@ -15,7 +15,7 @@
   <p>
     <img src="https://img.shields.io/badge/Rust-1.82%2B-000?logo=rust&logoColor=white" alt="Rust">
     <img src="https://img.shields.io/badge/GUI-egui%200.31-blue" alt="egui">
-    <img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue" alt="License">
+    <img src="https://img.shields.io/badge/license-MIT-blue" alt="License">
     <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Ubuntu-lightgrey" alt="Platforms">
   </p>
 </div>
@@ -230,7 +230,7 @@ The **Check** button shows a live list of what is being checked at the moment.
 | **Import / Export** | The repository list, with descriptions, pins and purposes, as JSON |
 | **Purpose** | Every program has a short purpose («PDF-документы», «Монтаж видео», «Скриншоты») — shown in the grid tile and kept in the JSON |
 | **Catalog** | A ready-made catalog of **59 programs**, grouped by category: screenshots and recording, video and audio, graphics and 3D, system and network, security and offline, self-hosted servers. VLC, GIMP and Blender are fetched from their own download pages, the rest from GitHub |
-| **License** | The program's own license — `MIT / Apache-2.0` — in the sidebar, with an explanation on hover |
+| **License** | The program's own license — `MIT` — in the sidebar, with an explanation on hover |
 | **Languages** | English (default) and Russian — the **EN / RU** button in the header switches instantly |
 | **Autostart** | Optional start with Windows, hidden in the tray |
 | **Portable builds** | Windows `zip` and a real `setup.exe` installer, macOS `.app` (universal) and Ubuntu `tar.gz` with `.desktop` and `install.sh` |
@@ -505,7 +505,7 @@ dependencies.
 
 ## License
 
-MIT **or** Apache-2.0 — your choice. See [LICENSE](LICENSE).
+MIT — the MIT License. See [LICENSE](LICENSE).
 
 ---
 

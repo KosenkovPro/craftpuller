@@ -15,7 +15,7 @@
   <p>
     <img src="https://img.shields.io/badge/Rust-1.82%2B-000?logo=rust&logoColor=white" alt="Rust">
     <img src="https://img.shields.io/badge/GUI-egui%200.31-blue" alt="egui">
-    <img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue" alt="Лицензия">
+    <img src="https://img.shields.io/badge/license-MIT-blue" alt="Лицензия">
     <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Ubuntu-lightgrey" alt="Платформы">
   </p>
 </div>
@@ -232,7 +232,7 @@ GitHub, для каждого показан последний стабильн
 | **Импорт / Экспорт** | Список репозиториев с описаниями, закрепами и назначениями в JSON |
 | **Назначение** | У каждой программы есть короткое назначение («PDF-документы», «Монтаж видео», «Скриншоты») — оно видно в плитке и хранится в JSON |
 | **Каталог** | Готовый каталог из **59 программ**, разбит по категориям: скриншоты и запись экрана, видео и аудио, графика и 3D, система и сеть, безопасность и оффлайн, self-hosted серверы. VLC, GIMP и Blender скачиваются со своих страниц загрузок, остальные — с GitHub |
-| **Лицензия** | Лицензия самой программы — `MIT / Apache-2.0` — в боковой панели, с пояснением при наведении |
+| **Лицензия** | Лицензия самой программы — `MIT` — в боковой панели, с пояснением при наведении |
 | **Языки** | Английский (по умолчанию) и русский — кнопка **EN / RU** в шапке переключает мгновенно |
 | **Автозапуск** | Необязательный запуск вместе с Windows, сразу в трее |
 | **Portable-сборки** | Windows `zip` и настоящий установщик `setup.exe`, macOS `.app` (universal) и Ubuntu `tar.gz` с `.desktop` и `install.sh` |
@@ -507,7 +507,7 @@ CraftPull выполнит `git pull`, соберёт проект
 
 ## Лицензия
 
-MIT **или** Apache-2.0 — на ваш выбор. Смотрите [LICENSE](LICENSE).
+MIT — лицензия MIT. Смотрите [LICENSE](LICENSE).
 
 ---
 
